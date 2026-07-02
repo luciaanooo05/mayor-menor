@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Valor de Mercado &mdash; Higher or Lower</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ PANTALLA DE CARGA ============ -->
+<section id="screen-loading" class="screen screen-loading active">
+  <div class="loading-wrap">
+    <div class="loading-ball">⚽</div>
+    <h1 class="loading-title">VALOR<span>DE MERCADO</span></h1>
+    <div class="loading-bar"><div class="loading-bar-fill" id="loadingBarFill"></div></div>
+    <p class="loading-text" id="loadingText">Cargando jugadores...</p>
+  </div>
+</section>
+
+<!-- ============ MENÚ PRINCIPAL ============ -->
+<section id="screen-menu" class="screen screen-menu">
+  <div class="bg-orbs" aria-hidden="true">
+    <span class="orb orb-1"></span><span class="orb orb-2"></span><span class="orb orb-3"></span>
+  </div>
+
+  <div class="menu-content">
+    <div class="menu-badge">⚽ FÚTBOL &middot; PT · CO · CD · UZ</div>
+    <h1 class="menu-title">HIGHER <span class="or">or</span> LOWER</h1>
+    <p class="menu-sub">VALOR DE MERCADO</p>
+
+    <nav class="menu-buttons">
+      <button class="btn btn-primary" id="btnPlay"><span class="btn-ic">▶</span> Jugar</button>
+      <button class="btn btn-ghost" id="btnStats"><span class="btn-ic">📊</span> Estadísticas</button>
+      <button class="btn btn-ghost" id="btnTop10"><span class="btn-ic">🏆</span> Top 10</button>
+      <button class="btn btn-ghost" id="btnSettings"><span class="btn-ic">⚙</span> Configuración</button>
+      <button class="btn btn-ghost" id="btnCredits"><span class="btn-ic">ℹ</span> Créditos</button>
+    </nav>
+
+    <p class="menu-footer" id="playerCount">— jugadores disponibles</p>
+  </div>
+</section>
+
+<!-- ============ PANTALLA DE JUEGO ============ -->
+<section id="screen-game" class="screen screen-game">
+
+  <header class="hud">
+    <button class="hud-btn" id="btnHomeFromGame" title="Menú principal">🏠</button>
+    <div class="hud-stats">
+      <div class="hud-stat"><span class="hud-label">Puntaje</span><span class="hud-value" id="hudScore">0</span></div>
+      <div class="hud-stat"><span class="hud-label">Récord</span><span class="hud-value" id="hudRecord">0</span></div>
+      <div class="hud-stat"><span class="hud-label">Racha</span><span class="hud-value" id="hudStreak">0</span></div>
+    </div>
+    <button class="hud-btn" id="btnRestartGame" title="Reiniciar partida">🔄</button>
+  </header>
+
+  <div class="timer-wrap hidden" id="timerWrap">
+    <div class="timer-bar"><div class="timer-bar-fill" id="timerBarFill"></div></div>
+  </div>
+
+  <div class="vs-arena">
+    <article class="p-card" id="cardLeft" data-side="left">
+      <div class="p-flagbg" id="flagBgLeft"></div>
+      <div class="p-photo-wrap">
+        <img class="p-photo" id="photoLeft" src="" alt="">
+      </div>
+      <div class="p-info">
+        <h2 class="p-name" id="nameLeft">—</h2>
+        <div class="p-country"><span class="p-flag" id="flagLeft"></span><span id="countryLeft">—</span></div>
+      </div>
+      <div class="p-value hidden" id="valueLeft">€0</div>
+      <div class="p-result-tag" id="tagLeft"></div>
+    </article>
+
+    <div class="vs-center">
+      <span class="vs-text">VS</span>
+      <p class="vs-hint">¿Quién tiene <b>mayor</b> valor de mercado?</p>
+    </div>
+
+    <article class="p-card" id="cardRight" data-side="right">
+      <div class="p-flagbg" id="flagBgRight"></div>
+      <div class="p-photo-wrap">
+        <img class="p-photo" id="photoRight" src="" alt="">
+      </div>
+      <div class="p-info">
+        <h2 class="p-name" id="nameRight">—</h2>
+        <div class="p-country"><span class="p-flag" id="flagRight"></span><span id="countryRight">—</span></div>
+      </div>
+      <div class="p-value hidden" id="valueRight">€0</div>
+      <div class="p-result-tag" id="tagRight"></div>
+    </article>
+  </div>
+
+  <p class="feedback-msg" id="feedbackMsg"></p>
+</section>
+
+<!-- ============ GAME OVER ============ -->
+<section id="screen-gameover" class="screen screen-gameover">
+  <div class="go-card">
+    <h2 class="go-title">GAME OVER</h2>
+    <div class="go-stats">
+      <div class="go-stat"><span class="go-num" id="goScore">0</span><span class="go-label">Puntaje final</span></div>
+      <div class="go-stat"><span class="go-num" id="goRecord">0</span><span class="go-label">Récord</span></div>
+      <div class="go-stat"><span class="go-num" id="goStreak">0</span><span class="go-label">Racha máxima</span></div>
+      <div class="go-stat"><span class="go-num" id="goAccuracy">0%</span><span class="go-label">Precisión</span></div>
+    </div>
+    <p class="go-newrecord hidden" id="goNewRecord">🎉 ¡NUEVO RÉCORD! 🎉</p>
+    <div class="go-buttons">
+      <button class="btn btn-primary" id="btnRetry">🔄 Jugar otra vez</button>
+      <button class="btn btn-ghost" id="btnGoHome">🏠 Menú principal</button>
+      <button class="btn btn-ghost" id="btnGoStats">📊 Ver estadísticas</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ESTADÍSTICAS ============ -->
+<section id="screen-stats" class="screen screen-stats">
+  <header class="sub-header">
+    <button class="hud-btn" id="btnBackFromStats">←</button>
+    <h2>Estadísticas</h2>
+  </header>
+  <div class="stats-grid" id="statsGrid"></div>
+  <div class="stats-actions">
+    <button class="btn btn-danger-ghost" id="btnResetStats">🗑 Reiniciar estadísticas</button>
+  </div>
+</section>
+
+<!-- ============ TOP 10 ============ -->
+<section id="screen-top10" class="screen screen-top10">
+  <header class="sub-header">
+    <button class="hud-btn" id="btnBackFromTop10">←</button>
+    <h2>Top 10</h2>
+  </header>
+  <ol class="top10-list" id="top10List"></ol>
+</section>
+
+<!-- ============ CONFIGURACIÓN ============ -->
+<section id="screen-settings" class="screen screen-settings">
+  <header class="sub-header">
+    <button class="hud-btn" id="btnBackFromSettings">←</button>
+    <h2>Configuración</h2>
+  </header>
+  <div class="settings-list">
+    <label class="setting-row">
+      <span>🔊 Sonidos</span>
+      <input type="checkbox" id="toggleSounds" class="switch">
+    </label>
+    <label class="setting-row">
+      <span>🎵 Música</span>
+      <input type="checkbox" id="toggleMusic" class="switch">
+    </label>
+    <label class="setting-row">
+      <span>✨ Animaciones</span>
+      <input type="checkbox" id="toggleAnimations" class="switch">
+    </label>
+    <label class="setting-row">
+      <span>⏱ Modo Contrarreloj</span>
+      <input type="checkbox" id="toggleTimer" class="switch">
+    </label>
+    <label class="setting-row">
+      <span>⚠ Confirmar antes de reiniciar</span>
+      <input type="checkbox" id="toggleConfirmRestart" class="switch">
+    </label>
+  </div>
+</section>
+
+<!-- ============ CRÉDITOS ============ -->
+<section id="screen-credits" class="screen screen-credits">
+  <header class="sub-header">
+    <button class="hud-btn" id="btnBackFromCredits">←</button>
+    <h2>Créditos</h2>
+  </header>
+  <div class="credits-box">
+    <p>⚽ <b>Higher or Lower — Valor de Mercado</b></p>
+    <p>Un juego de comparación de valores de mercado de jugadores de fútbol de Portugal, Colombia, R.D. Congo y Uzbekistán.</p>
+    <p>Desarrollado con HTML, CSS y JavaScript puro, sin frameworks.</p>
+    <p>Los valores de mercado son aproximados y usados con fines de entretenimiento.</p>
+  </div>
+</section>
+
+<!-- Notificación de logros -->
+<div class="achievement-toast" id="achievementToast">
+  <span class="ach-ic">🏅</span>
+  <div>
+    <div class="ach-title">Logro desbloqueado</div>
+    <div class="ach-name" id="achievementName">—</div>
+  </div>
+</div>
+
+<!-- Overlay de confirmación -->
+<div class="confirm-overlay hidden" id="confirmOverlay">
+  <div class="confirm-box">
+    <p id="confirmText">¿Seguro que quieres reiniciar la partida?</p>
+    <div class="confirm-buttons">
+      <button class="btn btn-primary" id="confirmYes">Sí</button>
+      <button class="btn btn-ghost" id="confirmNo">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="confettiCanvas"></canvas>
+
+<script src="script.js"></script>
+</body>
+</html>
